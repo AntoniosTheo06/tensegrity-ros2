@@ -24,7 +24,7 @@ InitTrackerResponse = InitTracker.Response
 from tensegrity.msg import Motor, Info, Sensor, Imu, TensegrityStamped, State, Action, Trajectory
 from geometry_msgs.msg import Point
 from symmetry_reduction_utils import *
-from points_superimposed import obstacle_trajectory
+from astar_ros2_trajectory import obstacle_trajectory
 from Tensegrity_model_inputs import *
 
 
@@ -131,10 +131,18 @@ class TensegrityRobot(Node):
         self.my_listener = keyboard.Listener(on_press=self.on_press, on_release=self.on_release)
         self.my_listener.start()
         
-        package_path = str(Path(__file__).resolve().parents[1])
-        calibration_file = '../calibration/calibration_patrick.xls'
+        script_path = Path(__file__).resolve()
+        package_path = next(
+            (
+                parent / 'src' / 'tensegrity'
+                for parent in script_path.parents
+                if (parent / 'src' / 'tensegrity' / 'calibration' / 'new_calibration.json').is_file()
+            ),
+            script_path.parents[1],
+        )
+        calibration_file = package_path / 'calibration' / 'new_calibration.json'
         
-        self.m, self.b = self.read_calibration_file(calibration_file)
+        self.m, self.b = self.read_calibration_file(str(calibration_file))
         
         """
         # # BEST GAIT

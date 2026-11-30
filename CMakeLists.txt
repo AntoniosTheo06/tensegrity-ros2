@@ -46,7 +46,23 @@ ament_export_dependencies(rosidl_default_runtime)
 
 # Install the ROS 2 controller as a runnable ROS package executable.
 install(PROGRAMS
+  src/image_publisher_ros2.py
+  src/planner_ros2.py
   src/run_tensegrity_Astar_ros2.py
+  src/sync_data_ros2.py
+  src/perception/scripts/tracking_service_ros2.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+# Executables import these helper modules directly from their script directory.
+install(FILES
+  src/symmetry_reduction_utils.py
+  src/Tensegrity_model_inputs.py
+  src/astar_ros2_trajectory.py
+  src/astar.py
+  src/close_node.py
+  src/util_heuristic.py
+  src/perception/scripts/perception_utils.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

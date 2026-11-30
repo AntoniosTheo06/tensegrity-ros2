@@ -57,7 +57,7 @@ class Tracker(Node):
         "blue": [0, 0, 255]
     }
 
-    def __init__(self, cfg, data_cfg, rod_pcd=None, rod_mesh=None, endcap_meshes=None):
+    def __init__(self, cfg, data_cfg, rod_pcd=None, rod_mesh=None, endcap_meshes=None, package_dir=None):
         super().__init__('tracking_service', automatically_declare_parameters_from_overrides=True)
         self.cfg = EasyDict(cfg)
         for name, value in self.cfg.items():
@@ -126,9 +126,9 @@ class Tracker(Node):
         self.rgb_topic = "/rgb_images"
         self.depth_topic = "/depth_images"
         self.strain_topic = "/control_msg"
-        color_im_sub = message_filters.Subscriber(self, self.rgb_topic, Image, qos_profile=10)
-        depth_im_sub = message_filters.Subscriber(self, self.depth_topic, Image, qos_profile=10)
-        strain_sub = message_filters.Subscriber(self, self.strain_topic, TensegrityStamped, qos_profile=10)
+        color_im_sub = message_filters.Subscriber(self, Image, self.rgb_topic, qos_profile=10)
+        depth_im_sub = message_filters.Subscriber(self, Image, self.depth_topic, qos_profile=10)
+        strain_sub = message_filters.Subscriber(self, TensegrityStamped, self.strain_topic, qos_profile=10)
         self.time_synchronizer = message_filters.ApproximateTimeSynchronizer(
             [color_im_sub, depth_im_sub, strain_sub], queue_size=10, slop=0.1)
         self.time_synchronizer.registerCallback(self.tracking_callback)
@@ -144,17 +144,41 @@ class Tracker(Node):
         self.latest_bar_height = 0
 
         # saving data
-        data_path = os.path.join(str(Path(__file__).resolve().parents[3]), 'data')
-        self.output_dir = os.path.join(data_path, datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S'))
+        if package_dir is None:
+            script_path = Path(__file__).resolve()
+            package_dir = next(
+                (
+                    parent / 'src' / 'tensegrity'
+                    for parent in script_path.parents
+                    if (parent / 'src' / 'tensegrity' / 'data').is_dir()
+                ),
+                script_path.parents[3],
+            )
+        data_path = Path(package_dir) / 'data'
+        data_path.mkdir(parents=True, exist_ok=True)
+        timestamp_format = '%Y-%m-%d_%H-%M-%S'
+        session_dirs = []
+        for candidate in data_path.iterdir():
+            if candidate.is_dir():
+                try:
+                    datetime.datetime.strptime(candidate.name, timestamp_format)
+                    session_dirs.append(candidate)
+                except ValueError:
+                    continue
+        if session_dirs:
+            session_dir = max(session_dirs, key=lambda path: path.name)
+        else:
+            session_dir = data_path / datetime.datetime.now().strftime(timestamp_format)
+        self.output_dir = str(session_dir)
         self.color_dir = os.path.join(self.output_dir, 'color')
         self.depth_dir = os.path.join(self.output_dir, 'depth')
         self.track_dir = os.path.join(self.output_dir, 'tracking')
         self.data_dir = os.path.join(self.output_dir, 'data')
-        os.mkdir(self.output_dir)
-        os.mkdir(self.color_dir)
-        os.mkdir(self.depth_dir)
-        os.mkdir(self.track_dir)
-        os.mkdir(self.data_dir)
+        os.makedirs(self.output_dir, exist_ok=True)
+        os.makedirs(self.color_dir, exist_ok=True)
+        os.makedirs(self.depth_dir, exist_ok=True)
+        os.makedirs(self.track_dir, exist_ok=True)
+        os.makedirs(self.data_dir, exist_ok=True)
         # ===========================================================================
 
         self.bridge = CvBridge()
@@ -1171,7 +1195,15 @@ class Tracker(Node):
 
 def main(args=None):
     rclpy.init(args=args)
-    package_dir = Path(__file__).resolve().parents[3]
+    script_path = Path(__file__).resolve()
+    package_dir = next(
+        (
+            parent / 'src' / 'tensegrity'
+            for parent in script_path.parents
+            if (parent / 'src' / 'tensegrity' / 'src' / 'perception' / 'configs').is_dir()
+        ),
+        script_path.parents[3],
+    )
     config_dir = package_dir / 'src' / 'perception' / 'configs'
     mesh_dir = package_dir / 'src' / 'perception' / 'mesh'
     data_cfg_file = config_dir / 'data_cfg.json'
@@ -1203,7 +1235,14 @@ def main(args=None):
     bottom_endcap_pcd = o3d.geometry.PointCloud()
     bottom_endcap_pcd.points = o3d.utility.Vector3dVector(bottom_endcap_pts)
 
-    node = Tracker(model_cfg, data_cfg, rod_pcd, rod_mesh, [top_endcap_pcd, bottom_endcap_pcd])
+    node = Tracker(
+        model_cfg,
+        data_cfg,
+        rod_pcd,
+        rod_mesh,
+        [top_endcap_pcd, bottom_endcap_pcd],
+        package_dir=package_dir,
+    )
     try:
         node.run()
     finally:

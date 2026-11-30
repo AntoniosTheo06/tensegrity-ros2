@@ -3,9 +3,10 @@
 # manipulating and writing data
 import os
 import numpy as np
-import shutil
 import sys
 import json
+import datetime
+from pathlib import Path
 from cv_bridge import CvBridge
 import cv2
 
@@ -21,10 +22,22 @@ from tensegrity.msg import TensegrityStamped, NodesStamped
 
 class SyncDataWriter(Node):
 
-    def __init__(self, output_dir='output'):
+    def __init__(self, output_dir=None):
         super().__init__('synchronizer')
-        data_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
-        output_dir = os.path.join(data_path,output_dir)
+        script_path = Path(__file__).resolve()
+        package_path = next(
+            (
+                parent / 'src' / 'tensegrity'
+                for parent in script_path.parents
+                if (parent / 'src' / 'tensegrity').is_dir()
+            ),
+            script_path.parents[1],
+        )
+        data_path = package_path / 'data'
+        data_path.mkdir(parents=True, exist_ok=True)
+        if output_dir is None:
+            output_dir = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+        output_dir = data_path / output_dir
 
         self.bridge = CvBridge()
         self.depth_scale = 1000  # D435
@@ -36,9 +49,9 @@ class SyncDataWriter(Node):
         # self.imu_topic = "/imu_msg"
         # self.mocap_topic = "/phasespace_markers"
         self.reconstruction_topic = "/reconstruction_msg"
-        color_im_sub = message_filters.Subscriber(self, self.color_topic, Image, qos_profile=10)
-        depth_im_sub = message_filters.Subscriber(self, self.depth_topic, Image, qos_profile=10)
-        control_sub = message_filters.Subscriber(self, self.control_topic, TensegrityStamped, qos_profile=10)
+        color_im_sub = message_filters.Subscriber(self, Image, self.color_topic, qos_profile=10)
+        depth_im_sub = message_filters.Subscriber(self, Image, self.depth_topic, qos_profile=10)
+        control_sub = message_filters.Subscriber(self, TensegrityStamped, self.control_topic, qos_profile=10)
         # strain_sub = message_filters.Subscriber(self.strain_topic, SensorsStamped)
         # imu_sub = message_filters.Subscriber(self.imu_topic, ImuStamped)
         # mocap_sub = message_filters.Subscriber(self.mocap_topic, Markers)
@@ -54,12 +67,10 @@ class SyncDataWriter(Node):
         self.color_dir = os.path.join(output_dir, 'color')
         self.depth_dir = os.path.join(output_dir, 'depth')
         self.stamp_dir = os.path.join(output_dir, 'data')
-        if os.path.exists(output_dir):
-            shutil.rmtree(output_dir)
-        os.mkdir(output_dir)
-        os.mkdir(self.color_dir)
-        os.mkdir(self.depth_dir)
-        os.mkdir(self.stamp_dir)
+        os.makedirs(output_dir, exist_ok=True)
+        os.makedirs(self.color_dir, exist_ok=True)
+        os.makedirs(self.depth_dir, exist_ok=True)
+        os.makedirs(self.stamp_dir, exist_ok=True)
 
         self.count = 0
 
@@ -116,7 +127,7 @@ if __name__ == '__main__':
     if len(sys.argv) > 1:
         writer = SyncDataWriter(output_dir=sys.argv[1])
     else:
-        writer = SyncDataWriter(output_dir='output')
+        writer = SyncDataWriter()
     try:
         writer.run()
     finally:
