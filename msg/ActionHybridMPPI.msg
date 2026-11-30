@@ -2,7 +2,7 @@
 # mppi_actions (2D float matrix of control signals), control_interval (length of time per mppi_action), 
 # primitive_actions (string array of primitives)
 
-Header header
+std_msgs/Header header
 string control_type
 float64[] mppi_actions
 float64 control_interval

@@ -75,7 +75,7 @@ class SyncDataWriter(Node):
         # format syncronized data
         data = {}
         data['header'] = {'seq':self.count,'secs':control_msg.header.stamp.sec + control_msg.header.stamp.nanosec * 1e-9}
-        data['info'] = {'min_length':control_msg.info.min_length,'RANGE':control_msg.info.RANGE,'RANGE024':control_msg.info.RANGE024,'RANGE135':control_msg.info.RANGE135,'MAX_RANGE':control_msg.info.MAX_RANGE,'MIN_RANGE':control_msg.info.MIN_RANGE,'max_speed':control_msg.info.max_speed,'tol':control_msg.info.tol,'low_tol':control_msg.info.low_tol,'P':control_msg.info.P,'I':control_msg.info.I,'D':control_msg.info.D}
+        data['info'] = {'min_length':control_msg.info.min_length,'RANGE':control_msg.info.range,'RANGE024':control_msg.info.range024,'RANGE135':control_msg.info.range135,'MAX_RANGE':control_msg.info.max_range,'MIN_RANGE':control_msg.info.min_range,'max_speed':control_msg.info.max_speed,'tol':control_msg.info.tol,'low_tol':control_msg.info.low_tol,'P':control_msg.info.p,'I':control_msg.info.i,'D':control_msg.info.d}
         data['motors'] = {}
         for motor in control_msg.motors:
             data['motors'][motor.id] = {'target':motor.target,'position':motor.position,'speed':motor.speed,'done':motor.done,'error':motor.error,'d_error':motor.d_error,'cum_error':motor.cum_error,'encoder_counts':motor.encoder_counts,'encoder_length':motor.encoder_length, 'absolute_encoder_length': motor.absolute_encoder_length}
@@ -87,8 +87,8 @@ class SyncDataWriter(Node):
             # data['imu'][imu.id] = {'ax':imu.ax,'ay':imu.ay,'az':imu.az,'gx':imu.gx,'gy':imu.gy,'gz':imu.gz,'mx':imu.mx,'my':imu.my,'mz':imu.mz}
             data['imu'][imu.id] = {'acceleromter':{'x':imu.ax,'y':imu.ay,'z':imu.az},'gyroscope':{'x':imu.gx,'y':imu.gy,'z':imu.gz}}#{'x':imu.x,'y':imu.y,'z':imu.z}#,'q1':imu.q1,'q2':imu.q2,'q3':imu.q3,'q4':imu.q4}#,'yaw':imu_msg.yaw, 'pitch':imu_msg.pitch,'roll':imu_msg.roll}
         data['trajectory'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(control_msg.trajectory.trajectory)}
-        data['COM'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(control_msg.trajectory.COMs)}
-        data['PA'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(control_msg.trajectory.PAs)}
+        data['COM'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(control_msg.trajectory.coms)}
+        data['PA'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(control_msg.trajectory.pas)}
         data['action'] = {str(i):act for i,act in enumerate(control_msg.actions)}
         # data['mocap'] = {}
         # for marker in mocap_msg.markers:

@@ -1,4 +1,4 @@
 # this is a timestamped message that contains an array of sensor information
 
-Header header
+std_msgs/Header header
 Sensor[] sensors

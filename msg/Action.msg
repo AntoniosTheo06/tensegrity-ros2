@@ -2,8 +2,8 @@
 
 string[] actions
 float64 cost
-geometry_msgs/Point[] COMs
-geometry_msgs/Point[] PAs
+geometry_msgs/Point[] coms
+geometry_msgs/Point[] pas
 geometry_msgs/Point[] endcaps
 float64 dist_weight
 float64 ang_weight

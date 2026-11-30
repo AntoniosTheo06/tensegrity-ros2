@@ -108,7 +108,7 @@ class MotionPlanner(Node):
 			point = Point()
 			point.x = x
 			point.y = y
-			action_msg.COMs.append(point)
+			action_msg.coms.append(point)
 		for x,y,z in self.endcaps:
 			point = Point()
 			point.x = x
@@ -119,7 +119,7 @@ class MotionPlanner(Node):
 			point = Point()
 			point.x = x
 			point.y = y
-			action_msg.PAs.append(point)
+			action_msg.pas.append(point)
 		self.pub.publish(action_msg)
 		self.action_sequence.pop(0)
 		self.count += 1

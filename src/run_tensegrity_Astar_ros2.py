@@ -229,15 +229,15 @@ class TensegrityRobot(Node):
         # gait info
         info = Info()
         info.min_length = self.min_length
-        info.RANGE024 = self.RANGE024
-        info.RANGE135 = self.RANGE135
+        info.range024 = self.RANGE024
+        info.range135 = self.RANGE135
         # info.LEFT_RANGE = self.LEFT_RANGE
         info.max_speed = self.max_speed
         info.tol = self.tol
         info.low_tol = self.low_tol
-        info.P = self.P
-        info.I = self.I
-        info.D = self.D
+        info.p = self.P
+        info.i = self.I
+        info.d = self.D
         control_msg.info = info
         # motors
         for motor_id in range(self.num_motors):
@@ -290,12 +290,12 @@ class TensegrityRobot(Node):
             point = Point()
             point.x = x
             point.y = y
-            trajectory_msg.COMs.append(point)
+            trajectory_msg.coms.append(point)
         for x,y in self.PAs:
             point = Point()
             point.x = x
             point.y = y
-            trajectory_msg.PAs.append(point)
+            trajectory_msg.pas.append(point)
         control_msg.trajectory = trajectory_msg
 
         # publish
@@ -493,8 +493,8 @@ class TensegrityRobot(Node):
 
         # record motion planning results
         self.action_sequence = [act for act in msg.actions]
-        self.COMs = np.array([[com.x,com.y] for com in msg.COMs])
-        self.PAs = np.array([[pa.x,pa.y] for pa in msg.PAs])
+        self.COMs = np.array([[com.x,com.y] for com in msg.coms])
+        self.PAs = np.array([[pa.x,pa.y] for pa in msg.pas])
         endcaps = np.array([[end.x,end.y,end.z] for end in msg.endcaps])
 
         # # ensure we incorporate the results in the next loop iteration

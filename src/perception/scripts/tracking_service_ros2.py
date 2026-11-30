@@ -586,7 +586,7 @@ class Tracker(Node):
             # print(x,y,z)
 
         prev_x,prev_y = None,None
-        for point in strain_msg.trajectory.COMs:
+        for point in strain_msg.trajectory.coms:
             this_point = np.array([[point.x],[point.y],[0],[1]])
             XYZ = np.matmul(E,this_point)
             x = int(np.round((XYZ[0] * fx / XYZ[2]) + cx))
@@ -596,10 +596,10 @@ class Tracker(Node):
                 traj_im = cv2.line(traj_im, (prev_x,prev_y), (x,y), color=(0,0,0), thickness=1)
             prev_x, prev_y = x,y
 
-        # for i in range(len(strain_msg.trajectory.PAs)):
-        #     x,y = strain_msg.trajectory.COMs[i].x,strain_msg.trajectory.COMs[i].y
+        # for i in range(len(strain_msg.trajectory.pas)):
+        #     x,y = strain_msg.trajectory.coms[i].x,strain_msg.trajectory.coms[i].y
         #     com_point = np.array([[x],[y],[0],[1]])
-        #     tip_point = np.array([[x + strain_msg.trajectory.PAs[i].x*0.15],[y + strain_msg.trajectory.PAs[i].y*0.15],[0],[1]])
+        #     tip_point = np.array([[x + strain_msg.trajectory.pas[i].x*0.15],[y + strain_msg.trajectory.pas[i].y*0.15],[0],[1]])
         #     XYZcom = np.matmul(E,com_point)
         #     XYZtip = np.matmul(E,tip_point)
         #     x = int(np.round((XYZcom[0] * fx / XYZcom[2]) + cx))
@@ -673,7 +673,7 @@ class Tracker(Node):
         cv2.imwrite(os.path.join(self.track_dir, str(self.count).zfill(4) + ".png"), cv2.cvtColor(traj_im,cv2.COLOR_RGB2BGR))
         data = {}
         data['header'] = {'seq':self.count,'secs':strain_msg.header.stamp.sec + strain_msg.header.stamp.nanosec * 1e-9}
-        data['info'] = {'min_length':strain_msg.info.min_length,'RANGE':strain_msg.info.RANGE,'RANGE024':strain_msg.info.RANGE024,'RANGE135':strain_msg.info.RANGE135,'MAX_RANGE':strain_msg.info.MAX_RANGE,'MIN_RANGE':strain_msg.info.MIN_RANGE,'max_speed':strain_msg.info.max_speed,'tol':strain_msg.info.tol,'low_tol':strain_msg.info.low_tol,'P':strain_msg.info.P,'I':strain_msg.info.I,'D':strain_msg.info.D,'dist_weight':strain_msg.info.dist_weight,'ang_weight':strain_msg.info.ang_weight,'prog_weight':strain_msg.info.prog_weight}
+        data['info'] = {'min_length':strain_msg.info.min_length,'RANGE':strain_msg.info.range,'RANGE024':strain_msg.info.range024,'RANGE135':strain_msg.info.range135,'MAX_RANGE':strain_msg.info.max_range,'MIN_RANGE':strain_msg.info.min_range,'max_speed':strain_msg.info.max_speed,'tol':strain_msg.info.tol,'low_tol':strain_msg.info.low_tol,'P':strain_msg.info.p,'I':strain_msg.info.i,'D':strain_msg.info.d,'dist_weight':strain_msg.info.dist_weight,'ang_weight':strain_msg.info.ang_weight,'prog_weight':strain_msg.info.prog_weight}
         data['motors'] = {}
         for motor in strain_msg.motors:
             data['motors'][motor.id] = {'target':motor.target,'position':motor.position,'speed':motor.speed,'done':motor.done,'error':motor.error,'d_error':motor.d_error,'cum_error':motor.cum_error,'encoder_counts':motor.encoder_counts,'encoder_length':motor.encoder_length, 'absolute_encoder_length':motor.absolute_encoder_length}
@@ -685,8 +685,8 @@ class Tracker(Node):
             # data['imu'][imu.id] = {'ax':imu.ax,'ay':imu.ay,'az':imu.az,'gx':imu.gx,'gy':imu.gy,'gz':imu.gz,'mx':imu.mx,'my':imu.my,'mz':imu.mz}
             data['imu'][imu.id] = {'acceleromter':{'x':imu.ax,'y':imu.ay,'z':imu.az},'gyroscope':{'x':imu.gx,'y':imu.gy,'z':imu.gz}}#{'x':imu.x,'y':imu.y,'z':imu.z}#,'q1':imu.q1,'q2':imu.q2,'q3':imu.q3,'q4':imu.q4}#,'yaw':imu_msg.yaw, 'pitch':imu_msg.pitch,'roll':imu_msg.roll}
         data['trajectory'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(strain_msg.trajectory.trajectory)}
-        data['COM'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(strain_msg.trajectory.COMs)}
-        data['PA'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(strain_msg.trajectory.PAs)}
+        data['COM'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(strain_msg.trajectory.coms)}
+        data['PA'] = {i:{'x':point.x,'y':point.y} for i,point in enumerate(strain_msg.trajectory.pas)}
         data['action'] = {str(i):act for i,act in enumerate(strain_msg.actions)}
         data['endcaps'] = {i:{'x':end[0],'y':end[1],'z':end[2]} for i,end in enumerate(endcaps)}
         data['segment'] = strain_msg.trajectory.trajectory_segment
